@@ -2,7 +2,7 @@ resource "aws_lambda_function" "cognito_custom_message_lambda" {
   description      = "A description"
   function_name    = "${var.environment_name}-${var.service_name}-custom-message-lambda-${data.terraform_remote_state.region.outputs.aws_region_shortname}"
   handler          = "lambda.lambda_handler"
-  runtime          = "python3.8"
+  runtime          = "python3.13"
   role             = aws_iam_role.cognito_custom_message_lambda_role.arn
   timeout          = 3
   memory_size      = 128

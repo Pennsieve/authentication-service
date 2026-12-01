@@ -84,7 +84,7 @@ def process_event(event):
         else:
             log.info(f"process_event() user is up-to-date: {user.email} / {user.cognito_id}")
     else:
-        log.warn(f"process_event() user not found: {email}")
+        log.warning(f"process_event() user not found: {email}")
 
     conn.close()
     return

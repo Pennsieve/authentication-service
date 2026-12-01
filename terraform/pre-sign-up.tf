@@ -2,7 +2,7 @@ resource "aws_lambda_function" "cognito_pre_sign_up_lambda" {
   description      = "Invoked when a user submits to sign up. If authentication is from an external provider, it attempt to link the external account to a native Cognito/Pennsieve user."
   function_name    = "${var.environment_name}-${var.service_name}-pre-sign-up-lambda-${data.terraform_remote_state.region.outputs.aws_region_shortname}"
   handler          = "lambda.handler"
-  runtime          = "python3.8"
+  runtime          = "python3.13"
   role             = aws_iam_role.cognito_pre_sign_up_lambda_role.arn
   timeout          = 10
   memory_size      = 128
@@ -16,7 +16,7 @@ resource "aws_lambda_function" "cognito_pre_sign_up_lambda" {
       PENNSIEVE_ENV = var.environment_name
     }
   }
-  
+
   vpc_config {
     subnet_ids         = tolist(data.terraform_remote_state.vpc.outputs.private_subnet_ids)
     security_group_ids = [data.terraform_remote_state.platform_infrastructure.outputs.authentication_service_security_group_id]
@@ -45,7 +45,7 @@ EOF
 
 data "archive_file" "pre_sign_up_lambda_archive" {
   type        = "zip"
-  excludes    = [ "${path.module}/event.json" ]
+  excludes    = ["${path.module}/event.json"]
   source_dir  = "${path.module}/pre-sign-up"
   output_path = "${path.module}/pre-sign-up.zip"
 }
@@ -77,7 +77,7 @@ data "aws_iam_policy_document" "cognito_pre_sign_up_lambda_iam_policy_document" 
     ]
     resources = ["*"]
   }
-  
+
   statement {
     sid    = "EC2NetworkPermissions"
     effect = "Allow"
@@ -90,7 +90,7 @@ data "aws_iam_policy_document" "cognito_pre_sign_up_lambda_iam_policy_document" 
     ]
     resources = ["*"]
   }
-  
+
   statement {
     sid    = "SSMPermissions"
     effect = "Allow"
@@ -101,7 +101,7 @@ data "aws_iam_policy_document" "cognito_pre_sign_up_lambda_iam_policy_document" 
     ]
     resources = ["arn:aws:ssm:${data.aws_region.current_region.name}:${data.aws_caller_identity.current.account_id}:parameter/${var.environment_name}/${var.service_name}/*"]
   }
-  
+
   statement {
     sid    = "CognitoPermissions"
     effect = "Allow"
